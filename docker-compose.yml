@@ -1,0 +1,14 @@
+# Où habiter avec Docker : docker compose up -d   →   http://localhost:8080
+# Avant le premier lancement : cp config.exemple.php config.php, puis indiquez votre contact (voir README).
+services:
+  ou-habiter:
+    image: php:8.3-apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html:ro          # seul dossier servi sur le web
+      - ./config.php:/var/www/config.php:ro
+      - ./data:/var/www/data               # réglages, favoris, annonces, caches (à sauvegarder)
+    # Le dossier des données doit appartenir à l'utilisateur d'Apache (www-data)
+    command: sh -c "chown -R www-data:www-data /var/www/data && exec apache2-foreground"
+    restart: unless-stopped

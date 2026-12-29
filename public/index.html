@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Où habiter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="vide">
+<div id="bandeau" hidden></div>
+<div id="carte"></div>
+
+<div id="accueil"><h1>Où habiter ?</h1><p>Indique ton lieu de travail : la carte montre les communes où le trajet et le prix te conviennent.</p></div>
+
+<form id="recherche" role="search" autocomplete="off">
+  <a class="retour" href="/" aria-label="Retour à mes outils" hidden>←</a>
+  <select id="exemple" aria-label="Ville d'exemple" hidden></select>
+  <input id="adresse" type="search" placeholder="Adresse de ton travail" aria-label="Adresse de ton travail" role="combobox" aria-expanded="false" aria-controls="propositions">
+  <ul id="propositions" role="listbox" hidden></ul>
+</form>
+
+<div id="modes" role="group" aria-label="Couleurs de la carte">
+  <button data-mode="tout">Tout croisé</button>
+  <button data-mode="transports">Transports</button>
+  <button data-mode="voiture">Voiture</button>
+  <button data-mode="prix">Prix</button>
+  <button data-mode="commerces">Commerces</button>
+</div>
+
+<div id="cherche-commune">
+  <button id="loupe" aria-label="Chercher une commune" aria-expanded="false" aria-controls="boite-commune">🔍</button>
+  <div id="boite-commune" hidden>
+    <input id="nom-commune" type="search" placeholder="Chercher une commune" aria-label="Chercher une commune" autocomplete="off">
+    <ul id="resultats-commune"></ul>
+  </div>
+</div>
+
+<div id="legende" aria-hidden="true"></div>
+<div id="consigne" role="status" hidden>Touche la carte à l'emplacement du logement <button id="annuler-placement">Annuler</button></div>
+
+<aside id="panneau" aria-label="Réglages et résultats">
+  <button id="poignee" aria-expanded="false" aria-controls="contenu"><i></i><span id="resume">Réglages</span></button>
+  <div id="contenu">
+    <section id="fiche" hidden></section>
+    <div id="principal">
+      <p id="alertes" role="status"></p>
+
+      <section id="bloc-liste"><h2 id="titre-liste">Où regarder en premier</h2><p class="note" id="note-liste"></p><ol id="classement"></ol><button id="tout-voir" hidden></button></section>
+      <section id="bloc-favoris" hidden><h2>Mes favoris</h2><ul id="favoris"></ul></section>
+
+      <section id="bloc-annonces">
+        <header class="titre"><h2>Annonces</h2><button id="ajout-annonce">＋ Ajouter</button></header>
+        <p class="note" id="note-annonces">Partagées avec la personne qui a ton lien : vous voyez les mêmes.</p>
+        <form id="form-annonce" hidden>
+          <label class="bloc">Lien de l'annonce <input type="url" name="url" required placeholder="https://www.leboncoin.fr/…"></label>
+          <div class="duo">
+            <label>Type <select name="bail"><option value="louer">Location</option><option value="acheter">Achat</option></select></label>
+            <label>Logement <select name="type"><option value="appart">Appartement</option><option value="maison">Maison</option></select></label>
+            <label><span id="libelle-prix">Loyer (€/mois)</span> <input type="number" name="prix" min="1" inputmode="numeric"></label>
+            <label>Surface (m²) <input type="number" name="surface" min="1" inputmode="numeric"></label>
+          </div>
+          <label class="bloc">Commune <input name="commune" list="liste-communes" autocomplete="off" placeholder="Nom de la commune"></label>
+          <datalist id="liste-communes"></datalist>
+          <p class="note" id="position-annonce">Le point se place dans la commune. Pour plus de précision : « Placer sur la carte ».</p>
+          <label class="bloc">Note <input name="note" maxlength="300" placeholder="Balcon, à visiter samedi…"></label>
+          <div class="boutons"><button type="submit">Ajouter l'annonce</button><button type="button" id="placer">Placer sur la carte</button><button type="button" id="annuler-annonce">Annuler</button></div>
+        </form>
+        <ul id="annonces"></ul>
+      </section>
+
+      <section class="critere">
+        <header><h2>Transports en commun</h2><select data-poids="t" aria-label="Importance des transports"></select></header>
+        <label class="curseur">Vert jusqu'à <output></output><input type="range" data-r="tT" min="10" max="75" step="5" data-u=" min"></label>
+        <label class="curseur">Orange jusqu'à <output></output><input type="range" data-r="tM" min="5" max="30" step="5" data-u="plus"></label>
+        <label class="ligne">Jour testé <input type="date" data-r="date"></label>
+        <p class="note">Estimation sur la journée, de 8 h à 20 h, sans l'attente avant le départ. Compte la marche du centre de la commune à l'arrêt, le trajet, puis la marche jusqu'à ton travail. Peu de passages : orange au mieux.</p>
+      </section>
+
+      <section class="critere">
+        <header><h2>Voiture</h2><select data-poids="v" aria-label="Importance de la voiture"></select></header>
+        <label class="curseur">Vert jusqu'à <output></output><input type="range" data-r="vT" min="5" max="50" step="5" data-u=" min"></label>
+        <label class="curseur">Marge <output></output><input type="range" data-r="vM" min="5" max="15" step="5" data-u="marge"></label>
+        <div class="choix" role="group" aria-label="Circulation">
+          <button data-choix="pointe" data-v="1">Heure de pointe</button><button data-choix="pointe" data-v="0">Hors pointe</button>
+        </div>
+        <p class="note" id="note-trafic"></p>
+        <details id="cle"><summary>Utiliser le vrai trafic (TomTom)</summary>
+          <p class="note">Crée une clé gratuite sur <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">developer.tomtom.com</a> et colle-la ici. Elle reste sur ton serveur.</p>
+          <div class="duo"><input id="tomtom" type="password" autocomplete="off" aria-label="Clé TomTom" placeholder="Clé TomTom"><button id="garder-cle">Enregistrer</button></div>
+        </details>
+      </section>
+
+      <section class="critere">
+        <header><h2>Prix</h2><select data-poids="p" aria-label="Importance du prix"></select></header>
+        <div class="choix" role="group" aria-label="Louer ou acheter">
+          <button data-choix="bail" data-v="louer">Louer</button><button data-choix="bail" data-v="acheter">Acheter</button>
+        </div>
+        <label class="ligne">Logement <select data-r="type"><option value="petit">Appartement 1-2 pièces</option><option value="grand">Appartement 3 pièces et +</option><option value="maison">Maison</option></select></label>
+        <label class="ligne">Surface <span><input type="number" data-r="surface" min="9" max="400" inputmode="numeric"> m²</span></label>
+        <div class="duo">
+          <label>De (€) <input type="number" data-budget="min" min="0" inputmode="numeric" placeholder="0"></label>
+          <label>À (€) <input type="number" data-budget="max" min="0" inputmode="numeric"></label>
+        </div>
+        <label class="curseur">Orange à ± <output></output><input type="range" data-r="tol" min="5" max="40" step="5" data-u=" %"></label>
+        <p class="note" id="note-prix"></p>
+      </section>
+
+      <section class="critere">
+        <header><h2>Commerces et services</h2><select data-poids="e" aria-label="Importance des commerces"></select></header>
+        <p class="note">Vert : la commune a de quoi faire les courses, une boulangerie, une pharmacie, et au moins 6 des 8 services de base (avec médecin, école, poste, banque ou distributeur, café ou restaurant). Orange : le minimum. Rouge : presque rien. D'après OpenStreetMap, où il peut manquer des commerces.</p>
+      </section>
+
+      <section id="bloc-partage">
+        <h2>Partager l'outil</h2>
+        <p class="note">Un lien secret ouvre l'outil sans connexion, avec sa propre adresse, ses filtres et ses favoris : les tiens restent privés. Rien n'apparaît sur le site.</p>
+        <div class="boutons"><button id="partager">Partager la page</button><button id="supprimer-partage" hidden>Supprimer le partage</button></div>
+        <p class="note" id="lien-partage"></p>
+      </section>
+
+      <section>
+        <label class="ligne"><span>Relief en 3D</span><input type="checkbox" data-r="relief"></label>
+        <details><summary>Sources et état des données</summary>
+          <ul id="sources"></ul>
+          <p class="note">Horaires : <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous et ses sources</a>. Trajets et adresses : IGN, TomTom. Communes : geo.api.gouv.fr. Loyers : carte des loyers 2025 (ministère du Logement, ANIL), annonces, charges comprises. Ventes : statistiques DVF (Etalab), absentes en Alsace-Moselle et à Mayotte. Fond : OpenFreeMap, © OpenStreetMap. Relief : Terrain Tiles (AWS Open Data). Commerces : © OpenStreetMap, par Overpass.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+</aside>
+<noscript>Cet outil a besoin de JavaScript.</noscript>
+<script src="vendor/maplibre-gl-csp.js"></script>
+<script src="vendor/polygon-clipping.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

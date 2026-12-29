@@ -1,0 +1,15 @@
+Où habiter
+Copyright (C) 2026 les auteurs de Où habiter
+Distribué sous licence GNU Affero General Public License v3.0 ou ultérieure (voir LICENSE).
+
+Ce projet contient les bibliothèques suivantes, chacune sous sa propre licence :
+
+- MapLibre GL JS 5.24.2 — Copyright MapLibre contributors, licence BSD 3 clauses.
+  Fichiers : public/vendor/maplibre-gl-csp*.js, public/vendor/maplibre-gl.css — licence : public/vendor/LICENCE-maplibre.txt
+
+- polygon-clipping 0.15 — Copyright Mike Fogel, licence MIT.
+  Fichier : public/vendor/polygon-clipping.min.js — licence : public/vendor/LICENCE-polygon-clipping.txt
+
+Les données affichées viennent de services tiers, avec leurs propres conditions (voir README, « Sources ») :
+Transitous, OpenStreetMap (ODbL), IGN Géoplateforme, geo.api.gouv.fr, DVF (Etalab), carte des loyers
+(ministère du Logement, ANIL), OpenFreeMap, Terrain Tiles (AWS Open Data), TomTom (facultatif).

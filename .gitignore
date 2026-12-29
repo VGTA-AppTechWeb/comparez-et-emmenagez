@@ -1,0 +1,6 @@
+# Réglages locaux (adresse de contact, clé TomTom) : jamais versionnés
+config.php
+# Données : réglages, favoris, annonces, caches
+data/
+*.log
+.DS_Store
