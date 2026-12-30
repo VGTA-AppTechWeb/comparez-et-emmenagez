@@ -6,11 +6,11 @@ et les commerces. Logiciel libre, sans compte ni base de données, pour toute la
 
 ### 📖 [Documentation complète : https://apptech.fr/outils/comparez-et-emmenagez/documentation](https://apptech.fr/outils/comparez-et-emmenagez/documentation)
 
-[capture : la carte en vue « Tout croisé », avec le classement des communes]
+![Vue Tout croisé avec le classement des communes](docs/captures/tout-croise.webp)
 
-[capture : la vue Transports, avec les arrêts colorés]
+![Vue Transports avec les arrêts colorés](docs/captures/transports.webp)
 
-[capture : la fiche d'une commune et une annonce placée sur la carte]
+![Fiche d'une commune](docs/captures/fiche-commune.webp)
 
 ## Essayer sans rien installer
 
