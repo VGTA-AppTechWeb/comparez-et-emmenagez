@@ -1,5 +1,5 @@
 'use strict';
-/* Où habiter — carte des communes autour d'un lieu de travail. Tous les calculs de couleur sont ici ; api.php fournit les données. */
+/* Comparez & Emménagez (version perso : Où habiter) — carte des communes autour d'un lieu de travail. Tous les calculs de couleur sont ici ; api.php fournit les données. */
 
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const COULEUR = { vert: '#16a34a', orange: '#f59e0b', rouge: '#dc2626', gris: '#a8a8b5' };
@@ -10,7 +10,7 @@ const RARE = .4;                                          // desservi sur moins 
 const SERVICES = { courses: 'courses', pain: 'boulangerie', pharmacie: 'pharmacie', medecin: 'médecin', ecole: 'école', poste: 'poste', banque: 'banque ou distributeur', resto: 'café ou restaurant' };
 const INVITE = !!window.INVITE; // ouvert par le lien de partage
 // Version (config.js) : perso, démo (exemples précalculés, aucun appel extérieur) ou téléchargeable
-const OUH = Object.assign({ retour: null, annonces: true, partage: false, cleTomtom: false, demo: false, telecharger: '' }, window.OUH);
+const OUH = Object.assign({ nom: 'Comparez & Emménagez', titre: null, intro: null, retour: null, annonces: true, partage: false, cleTomtom: false, demo: false, telecharger: '' }, window.OUH);
 if (INVITE) Object.assign(OUH, { retour: null, partage: false, cleTomtom: false });
 if (OUH.demo) Object.assign(OUH, { annonces: false, partage: false, cleTomtom: false });
 // Worker de la carte servi en fichier (CSP stricte possible, sans blob:)
@@ -63,7 +63,7 @@ async function choisirExemple(id, voler) {
   DEMO = await exemple(id);
   R.date = DEMO.date;
   const jour = new Date(DEMO.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  $('#bandeau').innerHTML = `Démo : villes calculées à l'avance (horaires du ${esc(jour)}). <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de ton propre lieu.`;
+  $('#bandeau').innerHTML = `Démo de ${esc(OUH.nom)} : où habiter autour de son travail, villes calculées à l'avance (horaires du ${esc(jour)}). <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de ton propre lieu.`;
   $('#exemple').value = id; hauteBande();
   const l = { ...DEMO.lieu, exemple: id };
   if (voler) aller(l); else lieu = l;
@@ -413,7 +413,7 @@ async function partager(supprimer) {
     if (!jeton) { $('#lien-partage').textContent = 'Partage supprimé.'; return; }
     const url = `${location.origin}/ou-habiter/p/?k=${jeton}`;
     $('#lien-partage').textContent = url;
-    if (navigator.share) await navigator.share({ title: 'Où habiter', url }).catch(() => {});
+    if (navigator.share) await navigator.share({ title: OUH.nom, url }).catch(() => {});
     else if (await navigator.clipboard?.writeText(url).then(() => true, () => false)) $('#lien-partage').textContent = 'Lien copié : ' + url;
   } catch (e) { alert(e.message); }
 }
@@ -531,13 +531,15 @@ champ.addEventListener('blur', () => { menu.hidden = true; champ.setAttribute('a
 
 // ── Démarrage ──
 (async () => {
+  if (OUH.titre) { document.title = OUH.nom; $('#accueil h1').textContent = OUH.titre; } // nom propre à la version (perso : Où habiter)
+  if (OUH.intro) $('#accueil p').textContent = OUH.intro;
   $('.retour').hidden = !OUH.retour; if (OUH.retour) $('.retour').href = OUH.retour;
   $('#cle').hidden = !OUH.cleTomtom; $('#bloc-partage').hidden = !OUH.partage; $('#bloc-annonces').hidden = !OUH.annonces; $('#note-annonces').hidden = !OUH.partage && !INVITE;
   let liste = [];
   if (OUH.demo) {
     document.body.classList.add('demo'); $('#bandeau').hidden = false; $('#adresse').hidden = true; $('#exemple').hidden = false;
     $('[data-r=date]').closest('label').hidden = true;
-    $('#bandeau').innerHTML = `Démo : villes calculées à l'avance. <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de ton propre lieu.`;
+    $('#bandeau').innerHTML = `Démo de ${esc(OUH.nom)} : où habiter autour de son travail, villes calculées à l'avance. <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de ton propre lieu.`;
     hauteBande();
     liste = await exemple('liste').catch(() => []);
     $('#exemple').innerHTML = liste.map(x => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join('');

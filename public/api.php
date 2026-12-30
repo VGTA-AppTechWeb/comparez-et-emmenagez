@@ -1,6 +1,6 @@
 <?php
 /**
- * api.php — Données de l'outil « Où habiter ».
+ * api.php — Données de l'outil « Comparez & Emménagez » (version perso : « Où habiter »).
  * Code commun aux versions perso, démo (calcul des exemples) et téléchargeable. Réglages : _config.php à côté
  * de ce fichier, ou config.php un dossier au-dessus (version téléchargeable), voir config.exemple.php.
  *
@@ -40,7 +40,7 @@ define('INVITE', defined('OUH_INVITE'));
 define('ETAT', INVITE ? 'etat-invite' : 'etat');
 define('RAYON', (int)$CFG['rayon']); // km autour du lieu
 define('CONTACT', trim((string)$CFG['contact']));
-define('AGENT', 'OuHabiter/1.0 (+' . (CONTACT ?: 'contact non renseigné') . ')'); // contact exigé par Transitous
+define('AGENT', 'ComparezEmmenagez/1.0 (+' . (CONTACT ?: 'contact non renseigné') . ')'); // contact exigé par Transitous
 define('TOMTOM', trim((string)$CFG['tomtom']));
 define('LIMITES', (array)$CFG['limites']); // appels par jour et par source, au plus
 // Carte des loyers 2025 (ministère du Logement, ANIL) et statistiques DVF (Etalab) : identifiants de ressources data.gouv.fr

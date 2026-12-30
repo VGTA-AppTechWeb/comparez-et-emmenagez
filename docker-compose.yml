@@ -1,7 +1,7 @@
-# Où habiter avec Docker : docker compose up -d   →   http://localhost:8080
+# Comparez & Emménagez avec Docker : docker compose up -d   →   http://localhost:8080
 # Avant le premier lancement : cp config.exemple.php config.php, puis indiquez votre contact (voir README).
 services:
-  ou-habiter:
+  comparez-et-emmenagez:
     image: php:8.3-apache
     ports:
       - "8080:80"

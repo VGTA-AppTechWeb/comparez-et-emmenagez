@@ -1,5 +1,5 @@
 <?php
-// Réglages de « Où habiter ». Copiez ce fichier en config.php (à côté du dossier public/) et adaptez-le.
+// Réglages de « Comparez & Emménagez ». Copiez ce fichier en config.php (à côté du dossier public/) et adaptez-le.
 // config.php n'est jamais publié : gardez-y votre clé TomTom.
 return [
     // Dossier des données (réglages, favoris, annonces, caches). Hors du dossier public/, accessible en écriture par PHP.
