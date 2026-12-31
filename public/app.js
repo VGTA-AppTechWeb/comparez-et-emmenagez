@@ -63,7 +63,7 @@ async function choisirExemple(id, voler) {
   DEMO = await exemple(id);
   R.date = DEMO.date;
   const jour = new Date(DEMO.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  $('#bandeau').innerHTML = `Démo de ${esc(OUH.nom)} : où habiter autour de son travail, villes calculées à l'avance (horaires du ${esc(jour)}). <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de ton propre lieu.`;
+  $('#bandeau').innerHTML = `Démo de ${esc(OUH.nom)} : où habiter autour de son travail, villes calculées à l'avance (horaires du ${esc(jour)}). <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de votre propre lieu.`;
   $('#exemple').value = id; hauteBande();
   const l = { ...DEMO.lieu, exemple: id };
   if (voler) aller(l); else lieu = l;
@@ -73,7 +73,7 @@ async function api(r, p = {}, corps) {
   if (OUH.demo) return demo(r, p, corps);
   const rep = await fetch('api.php?' + new URLSearchParams({ r, ...p }), corps ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) } : {}).catch(() => null);
   const d = await rep?.json().catch(() => null);
-  if (!d) throw new Error('Le serveur ne répond pas. Recharge la page (ta session a peut-être expiré).');
+  if (!d) throw new Error('Le serveur ne répond pas. Rechargez la page (votre session a peut-être expiré).');
   if (d.erreur) throw new Error(d.erreur);
   return d;
 }
@@ -305,7 +305,7 @@ function textes() {
     .sort((a, b) => ordre[a.n[k].q] - ordre[b.n[k].q] || rang(a) - rang(b) || b.n.score - a.n.score);
   const verts = top.filter(c => c.n[k].q === 'vert').length, s = verts > 1 ? 's' : '';
   const long = Math.max(8, verts);
-  $('#classement').innerHTML = top.slice(0, toutVoir ? long : 8).map(ligneCommune).join('') || `<li class="note">${calcul ? 'Calcul en cours…' : !communes.length ? 'Les communes n\'ont pas pu être chargées.' : 'Aucune commune ne remplit ces critères. Élargis un temps de trajet ou le budget.'}</li>`;
+  $('#classement').innerHTML = top.slice(0, toutVoir ? long : 8).map(ligneCommune).join('') || `<li class="note">${calcul ? 'Calcul en cours…' : !communes.length ? 'Les communes n\'ont pas pu être chargées.' : 'Aucune commune ne remplit ces critères. Élargissez un temps de trajet ou le budget.'}</li>`;
   $('#tout-voir').hidden = verts <= 8; $('#tout-voir').textContent = toutVoir ? 'Réduire la liste' : `Voir les ${verts} communes vertes`;
   const vue = { tout: 'tous critères', transports: 'transports', voiture: 'voiture', prix: 'prix', commerces: 'commerces' }[R.mode];
   $('#titre-liste').textContent = R.mode === 'tout' ? 'Où regarder en premier' : `Les meilleures : ${vue}`;
@@ -326,7 +326,7 @@ function fiche() {
   const m = coutM2(c), v = prix.ventes[c.code], nb = R.bail === 'acheter' && v ? v[R.type === 'maison' ? 'nm' : 'na'] : null;
   const itin = mode => `https://www.google.com/maps/dir/?${new URLSearchParams({ api: 1, origin: `${c.p[1]},${c.p[0]}`, destination: `${lieu.lat},${lieu.lon}`, travelmode: mode })}`;
   const rangs = [
-    ['t', 'Transports en commun', texteT(c), !c.t ? '' : !isFinite(c.t.min) ? 'Aucun arrêt utile à moins de 1,8 km du centre de la commune.' : c.t.arret === 'à pied' ? 'Le plus rapide est d\'y aller à pied.' : `${nf.format(c.t.marche)} min à pied du centre à l'arrêt « ${c.t.arret} », puis ${nf.format(c.t.min - c.t.marche)} min jusqu'à ton travail (trajet, correspondances et marche).${c.t.rare ? ' Attention, peu de passages dans la journée.' : ''}`],
+    ['t', 'Transports en commun', texteT(c), !c.t ? '' : !isFinite(c.t.min) ? 'Aucun arrêt utile à moins de 1,8 km du centre de la commune.' : c.t.arret === 'à pied' ? 'Le plus rapide est d\'y aller à pied.' : `${nf.format(c.t.marche)} min à pied du centre à l'arrêt « ${c.t.arret} », puis ${nf.format(c.t.min - c.t.marche)} min jusqu'à votre travail (trajet, correspondances et marche).${c.t.rare ? ' Attention, peu de passages dans la journée.' : ''}`],
     ['v', 'Voiture', texteV(c), R.pointe === '1' ? 'Heure de pointe' + (vraiTrafic() ? '.' : ', estimation + 30 %.') : 'Hors heure de pointe.'],
     ['p', R.bail === 'louer' ? 'Loyer' : 'Achat', texteP(c), m == null ? 'Pas de donnée publique pour ce type de logement.' : `${nf.format(R.surface)} m² à ${m.toLocaleString('fr-FR', { maximumFractionDigits: R.bail === 'louer' ? 1 : 0 })} €/m².` + (nb != null && nb < 10 ? ` Peu fiable : ${nb} vente${nb > 1 ? 's' : ''} seulement.` : '')],
   ];
@@ -447,7 +447,7 @@ function montrerAnnonce(id, voler) {
   popup?.remove();
   popup = new maplibregl.Popup({ maxWidth: '290px', offset: 12 }).setLngLat([a.lon, a.lat]).setHTML(`<b>${esc(euros(a))}${a.surface ? ` · ${a.surface} m²` : ''}</b><br><span class="note">${a.type === 'maison' ? 'Maison' : 'Appartement'} · ${esc(a.nom)} · ${esc(site(a.url))}</span>
     ${texteEcart(a) ? `<p>${texteEcart(a)}</p>` : ''}<p>${lignes}</p>${a.note ? `<p>« ${esc(a.note)} »</p>` : ''}
-    <p class="note">Ajoutée ${moi ? 'par toi' : 'par l\'autre personne'}${a.le ? ' le ' + new Date(a.le).toLocaleDateString('fr-FR') : ''}.</p>
+    <p class="note">Ajoutée ${moi ? 'par vous' : 'par l\'autre personne'}${a.le ? ' le ' + new Date(a.le).toLocaleDateString('fr-FR') : ''}.</p>
     <div class="boutons"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Voir l'annonce</a><button data-suppr="${esc(a.id)}">Supprimer</button></div>`).addTo(carte);
   if (voler) { if (mobile()) ouvrir(false); carte.easeTo({ center: [a.lon, a.lat], zoom: Math.max(carte.getZoom(), 12), offset: [0, mobile() ? 120 : 0], duration: 800 }); }
 }
@@ -467,7 +467,7 @@ function placer(oui) { $('#consigne').hidden = !oui; ouvrir(!oui); }
 form.addEventListener('submit', async e => {
   e.preventDefault();
   let pos = placement, c = pos ? communes.find(x => dans([pos.lon, pos.lat], x.g.type === 'Polygon' ? [x.g.coordinates] : x.g.coordinates)) : trouverCommune(form.commune.value);
-  if (!pos && !c) return alert('Choisis une commune de la liste, ou place le logement sur la carte.');
+  if (!pos && !c) return alert('Choisissez une commune de la liste, ou placez le logement sur la carte.');
   if (!pos) { const r = () => (Math.random() - .5) * .006; pos = { lat: c.p[1] + r(), lon: c.p[0] + r() }; } // léger écart : plusieurs annonces par commune
   const d = Object.fromEntries(new FormData(form));
   try {
@@ -488,7 +488,7 @@ function chercherCommune() {
   const l = !q ? [] : communes.filter(c => norm(c.nom).includes(q))
     .sort((a, b) => norm(b.nom).startsWith(q) - norm(a.nom).startsWith(q) || a.nom.length - b.nom.length).slice(0, 8);
   $('#resultats-commune').innerHTML = l.map(c => `<li><button class="com" data-code="${esc(c.code)}"><i class="pt ${c.n?.[k]?.q ?? ''}"></i><b>${esc(c.nom)}</b><small>${esc(c.cp)}</small></button></li>`).join('')
-    || (q ? `<li class="note">${communes.length ? 'Aucune commune de ce nom à moins de 45 km de ton lieu de travail.' : 'Communes en cours de chargement…'}</li>` : '');
+    || (q ? `<li class="note">${communes.length ? 'Aucune commune de ce nom à moins de 45 km de votre lieu de travail.' : 'Communes en cours de chargement…'}</li>` : '');
 }
 $('#nom-commune').addEventListener('input', chercherCommune);
 $('#nom-commune').addEventListener('keydown', e => {
@@ -539,12 +539,12 @@ champ.addEventListener('blur', () => { menu.hidden = true; champ.setAttribute('a
   if (OUH.demo) {
     document.body.classList.add('demo'); $('#bandeau').hidden = false; $('#adresse').hidden = true; $('#exemple').hidden = false;
     $('[data-r=date]').closest('label').hidden = true;
-    $('#bandeau').innerHTML = `Démo de ${esc(OUH.nom)} : où habiter autour de son travail, villes calculées à l'avance. <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de ton propre lieu.`;
+    $('#bandeau').innerHTML = `Démo de ${esc(OUH.nom)} : où habiter autour de son travail, villes calculées à l'avance. <a href="${esc(OUH.telecharger)}" target="_blank" rel="noopener">Télécharger l'outil</a> pour chercher autour de votre propre lieu.`;
     hauteBande();
     liste = await exemple('liste').catch(() => []);
     $('#exemple').innerHTML = liste.map(x => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join('');
     $('#exemple').addEventListener('change', e => choisirExemple(e.target.value, true).catch(x => alert(x.message)));
-    if (!liste.length) { $('#accueil p').textContent = 'Les villes d\'exemple sont en cours de calcul : reviens dans quelques minutes.'; $('#recherche').hidden = true; }
+    if (!liste.length) { $('#accueil p').textContent = 'Les villes d\'exemple sont en cours de calcul : revenez dans quelques minutes.'; $('#recherche').hidden = true; }
   }
   champs();
   const [d] = await Promise.all([api('etat').catch(e => { etat('Réglages', e.message); return {}; }), carteChargee.then(fond)]);

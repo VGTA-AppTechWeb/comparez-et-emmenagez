@@ -89,7 +89,7 @@ function cache(string $cle, int $jours, callable $calcul): array {
 /** Compte les appels du jour à un service bénévole et refuse au-delà de sa limite (LIMITES). */
 function compter(string $cle, int $n): void {
     if (!isset(LIMITES[$cle])) return;
-    if ($cle === 'transitous' && CONTACT === '') throw new RuntimeException('Indique ton adresse de contact (« contact ») dans la configuration : Transitous l\'exige.');
+    if ($cle === 'transitous' && CONTACT === '') throw new RuntimeException('Indiquez votre adresse de contact (« contact ») dans la configuration : Transitous l\'exige.');
     if (!is_dir(DOSSIER . '/compteurs')) @mkdir(DOSSIER . '/compteurs', 0750, true);
     $h = fopen(DOSSIER . '/compteurs/' . date('Y-m-d') . '.json', 'c+');
     if (!$h) return;
@@ -97,7 +97,7 @@ function compter(string $cle, int $n): void {
     $d = json_decode((string)stream_get_contents($h), true) ?: [];
     if (($d[$cle] ?? 0) + $n > LIMITES[$cle]) {
         fclose($h);
-        throw new RuntimeException("Limite du jour atteinte pour $cle (" . LIMITES[$cle] . ' appels) : réessaie demain. Les résultats déjà calculés restent affichés.');
+        throw new RuntimeException("Limite du jour atteinte pour $cle (" . LIMITES[$cle] . ' appels) : réessayez demain. Les résultats déjà calculés restent affichés.');
     }
     $d[$cle] = ($d[$cle] ?? 0) + $n;
     ftruncate($h, 0); rewind($h); fwrite($h, json_encode($d)); fclose($h);
@@ -144,7 +144,7 @@ function moment(string $heure): DateTimeImmutable {
     $date = (string)($_GET['date'] ?? '');
     if (!preg_match('/^\d{4}-\d\d-\d\d$/', $date) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $heure)) echec('Date ou heure invalide.');
     $t = DateTimeImmutable::createFromFormat('!Y-m-d H:i', "$date $heure", new DateTimeZone('Europe/Paris'));
-    if ($t->getTimestamp() < time()) echec('Choisis une date à venir.');
+    if ($t->getTimestamp() < time()) echec('Choisissez une date à venir.');
     return $t;
 }
 function iso(DateTimeImmutable $t): string { return $t->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'); }
@@ -236,7 +236,7 @@ function services(float $lat, float $lon): array {
         . 'nwr[amenity~"^(pharmacy|doctors|clinic|school|kindergarten|post_office|bank|atm|cafe|restaurant|bar|pub|fast_food)$"];nwr[healthcare~"^(doctor|centre)$"];);out center tags qt;';
     [$r] = appels('OpenStreetMap (Overpass)', ['https://overpass-api.de/api/interpreter?' . http_build_query(['data' => $q])], 120);
     // Requête interrompue : réponse 200 mais incomplète, signalée par « remark »
-    if (!empty($r['remark']) || empty($r['elements'])) throw new RuntimeException('OpenStreetMap (Overpass) est surchargé, réessaie plus tard.');
+    if (!empty($r['remark']) || empty($r['elements'])) throw new RuntimeException('OpenStreetMap (Overpass) est surchargé, réessayez plus tard.');
     $types = ['supermarket' => 'courses', 'convenience' => 'courses', 'grocery' => 'courses', 'bakery' => 'pain', 'pharmacy' => 'pharmacie', 'doctors' => 'medecin', 'clinic' => 'medecin',
         'school' => 'ecole', 'kindergarten' => 'ecole', 'post_office' => 'poste', 'bank' => 'banque', 'atm' => 'banque', 'cafe' => 'resto', 'restaurant' => 'resto', 'bar' => 'resto', 'pub' => 'resto', 'fast_food' => 'resto'];
     $l = [];
@@ -351,10 +351,10 @@ try {
             $url = trim((string)($q['url'] ?? ''));
             if (strlen($url) > 1000 || !preg_match('#^https?://[^\s/]+\.[^\s/]+#i', $url) || !filter_var($url, FILTER_VALIDATE_URL)) echec('Ce lien ne ressemble pas à une adresse d\'annonce.');
             $lat = filter_var($q['lat'] ?? null, FILTER_VALIDATE_FLOAT); $lon = filter_var($q['lon'] ?? null, FILTER_VALIDATE_FLOAT);
-            if ($lat === false || $lon === false || abs($lat) > 90 || abs($lon) > 180) echec('Indique la commune de l\'annonce.');
+            if ($lat === false || $lon === false || abs($lat) > 90 || abs($lon) > 180) echec('Indiquez la commune de l\'annonce.');
             $n = fn($k) => ($v = filter_var($q[$k] ?? null, FILTER_VALIDATE_FLOAT)) !== false && $v > 0 && $v < 1e8 ? round($v) : null;
             $t = fn($k, $m) => mb_substr(trim((string)($q[$k] ?? '')), 0, $m);
-            if (count($l) >= 300) echec('Trop d\'annonces : supprime les anciennes.');
+            if (count($l) >= 300) echec('Trop d\'annonces : supprimez les anciennes.');
             $l[] = ['id' => bin2hex(random_bytes(6)), 'url' => $url, 'bail' => ($q['bail'] ?? '') === 'acheter' ? 'acheter' : 'louer', 'type' => ($q['type'] ?? '') === 'maison' ? 'maison' : 'appart',
                 'prix' => $n('prix'), 'surface' => $n('surface'), 'code' => $t('code', 5), 'nom' => $t('nom', 80), 'lat' => round($lat, 5), 'lon' => round($lon, 5),
                 'note' => $t('note', 300), 'par' => INVITE ? 'invite' : 'moi', 'le' => date('Y-m-d')];

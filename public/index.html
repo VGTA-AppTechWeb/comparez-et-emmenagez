@@ -15,12 +15,12 @@
 <div id="bandeau" hidden></div>
 <div id="carte"></div>
 
-<div id="accueil"><h1>Comparez &amp; Emménagez</h1><p>Où habiter autour de son travail ? Indique ton lieu de travail : la carte compare les communes selon le temps de trajet, les transports en commun, les loyers, le prix immobilier et les commerces.</p></div>
+<div id="accueil"><h1>Comparez &amp; Emménagez</h1><p>Où habiter autour de son travail ? Indiquez votre lieu de travail : la carte compare les communes selon le temps de trajet, les transports en commun, les loyers, le prix immobilier et les commerces.</p></div>
 
 <form id="recherche" role="search" autocomplete="off">
   <a class="retour" href="/" aria-label="Retour à mes outils" hidden>←</a>
   <select id="exemple" aria-label="Ville d'exemple" hidden></select>
-  <input id="adresse" type="search" placeholder="Adresse de ton travail" aria-label="Adresse de ton travail" role="combobox" aria-expanded="false" aria-controls="propositions">
+  <input id="adresse" type="search" placeholder="Adresse de votre travail" aria-label="Adresse de votre travail" role="combobox" aria-expanded="false" aria-controls="propositions">
   <ul id="propositions" role="listbox" hidden></ul>
 </form>
 
@@ -41,7 +41,7 @@
 </div>
 
 <div id="legende" aria-hidden="true"></div>
-<div id="consigne" role="status" hidden>Touche la carte à l'emplacement du logement <button id="annuler-placement">Annuler</button></div>
+<div id="consigne" role="status" hidden>Touchez la carte à l'emplacement du logement <button id="annuler-placement">Annuler</button></div>
 
 <aside id="panneau" aria-label="Réglages et résultats">
   <button id="poignee" aria-expanded="false" aria-controls="contenu"><i></i><span id="resume">Réglages</span></button>
@@ -55,7 +55,7 @@
 
       <section id="bloc-annonces">
         <header class="titre"><h2>Annonces</h2><button id="ajout-annonce">＋ Ajouter</button></header>
-        <p class="note" id="note-annonces">Partagées avec la personne qui a ton lien : vous voyez les mêmes.</p>
+        <p class="note" id="note-annonces">Partagées avec la personne qui a votre lien : vous voyez les mêmes.</p>
         <form id="form-annonce" hidden>
           <label class="bloc">Lien de l'annonce <input type="url" name="url" required placeholder="https://www.leboncoin.fr/…"></label>
           <div class="duo">
@@ -78,7 +78,7 @@
         <label class="curseur">Vert jusqu'à <output></output><input type="range" data-r="tT" min="10" max="75" step="5" data-u=" min"></label>
         <label class="curseur">Orange jusqu'à <output></output><input type="range" data-r="tM" min="5" max="30" step="5" data-u="plus"></label>
         <label class="ligne">Jour testé <input type="date" data-r="date"></label>
-        <p class="note">Estimation sur la journée, de 8 h à 20 h, sans l'attente avant le départ. Compte la marche du centre de la commune à l'arrêt, le trajet, puis la marche jusqu'à ton travail. Peu de passages : orange au mieux.</p>
+        <p class="note">Estimation sur la journée, de 8 h à 20 h, sans l'attente avant le départ. Compte la marche du centre de la commune à l'arrêt, le trajet, puis la marche jusqu'à votre travail. Peu de passages : orange au mieux.</p>
       </section>
 
       <section class="critere">
@@ -90,7 +90,7 @@
         </div>
         <p class="note" id="note-trafic"></p>
         <details id="cle"><summary>Utiliser le vrai trafic (TomTom)</summary>
-          <p class="note">Crée une clé gratuite sur <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">developer.tomtom.com</a> et colle-la ici. Elle reste sur ton serveur.</p>
+          <p class="note">Créez une clé gratuite sur <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">developer.tomtom.com</a> et collez-la ici. Elle reste sur votre serveur.</p>
           <div class="duo"><input id="tomtom" type="password" autocomplete="off" aria-label="Clé TomTom" placeholder="Clé TomTom"><button id="garder-cle">Enregistrer</button></div>
         </details>
       </section>
@@ -117,7 +117,7 @@
 
       <section id="bloc-partage">
         <h2>Partager l'outil</h2>
-        <p class="note">Un lien secret ouvre l'outil sans connexion, avec sa propre adresse, ses filtres et ses favoris : les tiens restent privés. Rien n'apparaît sur le site.</p>
+        <p class="note">Un lien secret ouvre l'outil sans connexion, avec sa propre adresse, ses filtres et ses favoris : les vôtres restent privés. Rien n'apparaît sur le site.</p>
         <div class="boutons"><button id="partager">Partager la page</button><button id="supprimer-partage" hidden>Supprimer le partage</button></div>
         <p class="note" id="lien-partage"></p>
       </section>
